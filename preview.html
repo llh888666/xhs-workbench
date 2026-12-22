@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>小红书工作台 · 免密预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 system-ui,'Microsoft YaHei',sans-serif;color:#192e45;background:#f4f7fb;--c:#d63f61}aside{width:218px;position:fixed;inset:0 auto 0 0;background:#12263c;padding:25px 14px;color:white}aside b{font-size:18px;display:block;margin:0 10px 42px}button,input,select{font:inherit;cursor:pointer;padding:9px 14px;border-radius:7px;border:1px solid #dae2eb;background:white;color:inherit}button:hover{color:var(--c);border-color:var(--c)}aside button{display:block;width:100%;text-align:left;margin:6px 0;background:none;color:#cbd6e4;border:none;padding:12px 16px}aside button:hover,.on{color:#fff;background:var(--c)}main{margin-left:218px}header{display:flex;align-items:center;justify-content:space-between;background:white;padding:18px 4%;border-bottom:1px solid #e6ebf2}em{font-style:normal;font-size:13px;color:var(--c);background:color-mix(in srgb,var(--c) 8%,white);padding:4px 10px;border-radius:6px}section{margin:28px auto;width:92%;max-width:1380px}h1{font-size:25px;margin:0 0 4px}small,p{color:#687a8e}p{margin:0 0 18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}.stats button,article{background:white;border:1px solid #e4eaf2;padding:20px;border-radius:12px;text-align:left}.stats strong{font-size:28px;display:block;margin-top:5px}.stats button:hover{border-color:var(--c)}article{overflow:auto}table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:14px 10px;border-bottom:1px solid #edf1f6}th{background:#f5f8fc;color:#50677f;font-weight:500}td button{border:none;color:var(--c)}tr:hover td{background:#f9fbff}progress{width:65px;accent-color:var(--c)}input,select{margin:0 10px 14px 0;max-width:100%}dialog{border:0;padding:32px;border-radius:16px;width:min(440px,94%);color:inherit}dialog::backdrop{background:#0c203e66}dialog button{background:var(--c);color:white}dialog p{margin:12px 0}@media(max-width:800px){aside{position:static;width:100%;padding:12px}aside b{margin-bottom:10px}aside button{display:inline-block;width:auto;margin:0;padding:7px 10px}main{margin:0}.stats{gap:6px}.stats button,article{padding:10px}header{flex-wrap:wrap;gap:8px}}
+</style><aside><b>◈　内容运营</b><nav></nav></aside><main><header><b>小红书工作台</b><em>只读预览 · 虚构数据</em></header>
+<section><h1></h1><p>独立演示页面，可切换模块、筛选和查看详情。未连接业务系统。</p><div class="stats"></div>
+<article><input type="search" placeholder="搜索名称或编号" aria-label="搜索名称或编号"><select aria-label="筛选状态"></select><button id="clear">重置筛选</button><table><thead></thead><tbody></tbody></table><p id="count"></p></article></section></main>
+<dialog><em>样例详情</em><h2></h2><div></div><form method="dialog"><button>关闭</button></form></dialog>
+<script>
+const [id,menus,names,cols,teams,states,actions]=["xhs-workbench", ["选题计划", "笔记草稿", "内容审核", "发布排期", "任务记录"], ["春日城市漫步", "桌面整理指南", "一周便当灵感", "通勤阅读清单", "周末露营手记", "新手摄影练习"], ["内容类型", "计划时间", "完成度"], ["图文", "短视频", "合集"], ["草稿", "待审核", "已排期", "已完成"], ["选题计划", "笔记草稿", "内容审核", "发布排期", "任务记录"]], $=x=>document.querySelector(x), q=$('input'), filter=$('select'), dlg=$('dialog')
+let current=0,rows=[]
+const distinct=[...new Set(states)]
+filter.innerHTML='<option value="">全部状态</option>'+distinct.map(s=>'<option>'+s+'</option>').join('')
+function selectPage(i){
+ current=i
+ $('nav').innerHTML=menus.map((m,n)=>'<button class="'+(i===n?'on':'')+'" onclick="selectPage('+n+')">'+m+'</button>').join('')
+ $('h1').textContent=menus[i]
+ rows=names.map((n,j)=>{
+ const num=(j+i)%4,amount=id==='lihong-quant-workstation'?3+j+i:states[num]==='已完成'?100:40+(j*13+i*7)%59
+ const date=id==='wechat-bpm'?(12+j*4+i)+' 秒':id==='lihong-quant-workstation'?(j+1)*30+' 天':id==='ottedgeconsole'?'10:'+String(50-j).padStart(2,'0'):'06 / '+(10+j+i)
+ return {title:n+(i?' · '+actions[i]:''),code:'DEMO-0'+(i+1)+'0'+(j+1),team:teams[(j+i)%teams.length],amount,date,status:states[num]}})
+ $('.stats').innerHTML=['全部记录',...distinct.slice(0,2)].map((s,n)=>'<button onclick="pick('+n+')">'+s+'<strong>'+rows.filter(r=>!n||r.status===s).length+'</strong></button>').join('')
+ $('thead').innerHTML='<tr>'+['名称 / 编号',...cols,'状态','操作'].map(s=>'<th>'+s+'</th>').join('')+'</tr>'
+ pick(0)
+}
+function pick(i){q.value='';filter.value=i?distinct[i-1]:'';render()}
+function render(){
+ const data=rows.filter(r=>(r.title+r.code).toLowerCase().includes(q.value.trim().toLowerCase())&&(!filter.value||filter.value===r.status))
+ $('tbody').innerHTML=data.map(r=>'<tr><td><b>'+r.title+'</b><br><small>'+r.code+'</small></td><td>'+r.team+'</td><td>'+r.date+'</td><td><progress max="100" value="'+r.amount+'"></progress> '+r.amount+'%</td><td><em>'+r.status+'</em></td><td><button onclick="detail('+rows.indexOf(r)+')">查看详情</button></td></tr>').join('')
+ $('#count').textContent=data.length?'共 '+data.length+' 条':'没有匹配记录，请重置筛选'
+}
+function detail(i){const r=rows[i];$('dialog h2').textContent=r.title;$('dialog div').innerHTML=[menus[current]+' · '+r.code,...cols.map((x,j)=>x+'　'+[r.team,r.date,r.amount+'%'][j]),'状态　'+r.status].map(x=>'<p>'+x+'</p>').join('');dlg.showModal()}
+q.oninput=filter.onchange=render;$('#clear').onclick=()=>pick(0);selectPage(0)
+</script></html>
